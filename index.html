@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>விவசாய AI உதவியாளர்</title>
+  <link rel="stylesheet" href="/static/style.css" />
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+  />
+</head>
+<body>
+  <div class="app-container">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="header-top">
+          <div class="brand">
+            <span class="brand-icon">🌾</span>
+            <span class="brand-name">விவசாய AI</span>
+          </div>
+          <button
+            class="new-chat-icon-btn"
+            id="new-chat-icon"
+            title="புதிய உரையாடல்"
+          >
+            <i class="fa fa-plus"></i>
+          </button>
+        </div>
+        <nav class="sidebar-nav">
+          <a href="#" class="nav-btn" id="sub-trigger">
+            <i class="fa fa-building-columns"></i> அரசு திட்டங்கள்
+          </a>
+          <a href="#" class="nav-btn" id="crop-recommend-trigger">
+            <i class="fa fa-seedling"></i> பயிர் பரிந்துரை
+          </a>
+          <a href="#" class="nav-btn" id="weather-trigger">
+            <i class="fa fa-cloud-sun"></i> வானிலை
+          </a>
+        </nav>
+      </div>
+
+      <div class="chat-list" id="chat-list">
+        <div class="no-chats">இன்னும் உரையாடல்கள் இல்லை</div>
+      </div>
+
+      <div class="sidebar-footer">
+        <button class="new-chat-full-btn" id="new-chat-btn">
+          <i class="fa fa-plus"></i> புதிய உரையாடல் தொடங்கு
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <div class="main-area">
+      <!-- HEADER -->
+      <header class="chat-header">
+        <div class="chat-header-left">
+          <span class="chat-avatar">🌾</span>
+          <div>
+            <div class="chat-title" id="chat-title">
+              விவசாய AI உதவியாளர்
+            </div>
+            <div class="chat-status">
+              <span class="online-dot"></span> செயலில் உள்ளது
+            </div>
+          </div>
+        </div>
+        <div class="header-right" style="position: relative">
+          <!-- MODEL -->
+          <div class="model-wrap">
+            <button class="model-btn" id="model-btn">
+              <i class="fa fa-microchip"></i>
+              <span id="model-btn-label">Groq • llama-3.3-70b</span>
+              <i class="fa fa-chevron-down" id="model-arrow"></i>
+            </button>
+            <div class="model-drop" id="model-drop">
+              <div class="model-drop-title">
+                <i class="fa fa-microchip"></i> AI Model தேர்வு
+              </div>
+              <div class="model-section-label">☁️ Groq API (Cloud)</div>
+              <div
+                class="model-opt active"
+                data-provider="groq"
+                data-model="llama-3.3-70b-versatile"
+              >
+                <div class="mo-left">
+                  <div class="mo-name">Llama 3.3 70B</div>
+                  <div class="mo-desc">Fast • Best quality</div>
+                </div>
+                <i class="fa fa-check mo-chk"></i>
+              </div>
+              <div
+                class="model-opt"
+                data-provider="groq"
+                data-model="llama-3.1-8b-instant"
+              >
+                <div class="mo-left">
+                  <div class="mo-name">Llama 3.1 8B</div>
+                  <div class="mo-desc">Fastest • Lightweight</div>
+                </div>
+                <i class="fa fa-check mo-chk"></i>
+              </div>
+
+              <div class="model-section-label">
+                🖥️ Ollama (Local)
+                <span class="ollama-status" id="ollama-status">
+                  ⏳ சரிபார்க்கிறது...
+                </span>
+              </div>
+              <div id="ollama-models-list">
+                <div class="mo-loading">Ollama மாடல்கள் ஏற்றுகிறது...</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- LANG -->
+          <div class="lang-wrap">
+            <button class="lang-btn" id="lang-btn">
+              <span id="lang-flag">🇮🇳</span>
+              <span id="lang-label">தமிழ்</span>
+              <i class="fa fa-chevron-down" id="lang-arrow"></i>
+            </button>
+            <div class="lang-drop" id="lang-drop">
+              <div class="lang-drop-title">
+                <i class="fa fa-globe"></i> மொழி தேர்வு
+              </div>
+              <div id="lang-list"></div>
+            </div>
+          </div>
+
+          <!-- AUTH -->
+          <div id="auth-area">
+            <a href="/login" class="signin-btn-link">
+              <button class="signin-btn" type="button">
+                <i class="fa fa-right-to-bracket"></i>
+                    உள்நுழைவு
+              </button>
+            </a>
+          </div>
+        </div>
+      </header>
+
+      <!-- WELCOME -->
+      <div class="welcome-screen" id="welcome-screen">
+        <div class="welcome-inner">
+          <div class="welcome-icon">🌾</div>
+          <h2>வணக்கம், <span>விவசாயி!</span> 👋</h2>
+
+          <div
+            id="bar-info"
+            style="font-size: 0.8rem; color: #8b949e; margin-bottom: 18px"
+          >
+            🇮🇳 AI தமிழில் பதிலளிக்கும் •
+            <span id="model-badge" style="color: #a855f7">
+              Groq / llama-3.3-70b
+            </span>
+          </div>
+          <div class="chips">
+            <button class="chip" onclick="useChip(this)">
+              🌾 இந்த பருவத்தில் என்ன பயிர் விளைவிக்கலாம்?
+            </button>
+            <button class="chip" onclick="useChip(this)">
+              💧 நீர்ப்பாசன முறைகள் என்ன?
+            </button>
+            <button class="chip" onclick="useChip(this)">
+              🐛 பயிர் நோய்களை எப்படி கட்டுப்படுத்துவது?
+            </button>
+            <button class="chip" onclick="useChip(this)">
+              🌱 மண் வளம் அதிகரிக்க என்ன செய்யலாம்?
+            </button>
+            <button class="chip" onclick="useChip(this)">
+              💰 அரசு மானியங்கள் என்னென்ன கிடைக்கும்?
+            </button>
+            <button class="chip" onclick="useChip(this)">
+              🌦️ இன்றைய வானிலை எப்படி இருக்கும்?
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHAT HISTORY -->
+      <div class="chat-history" id="chat-messages"></div>
+
+      <!-- INPUT AREA -->
+      <div class="input-area">
+        <div class="lang-bar">
+          <span>🌾</span>
+          <span id="bar-lang">AI தமிழில் பதிலளிக்கும்</span>
+          <span class="bar-divider">•</span>
+          <span id="bar-model">Groq / llama-3.3-70b</span>
+        </div>
+        <div class="input-row">
+          <input
+            type="text"
+            id="chat-input"
+            placeholder="உங்கள் செய்தியை தட்டச்சு செய்யுங்கள்..."
+            autocomplete="off"
+          />
+          <button class="send-btn" id="send-btn">
+            <i class="fa fa-paper-plane"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUBSIDY MODAL -->
+  <div class="modal" id="sub-modal">
+    <div class="modal-box modal-lg">
+      <div class="modal-head">
+        <h2><i class="fa fa-building-columns"></i> அரசு திட்டங்கள் & மானியங்கள்</h2>
+        <span class="mclose" id="sub-close">
+          <i class="fa fa-xmark"></i>
+        </span>
+      </div>
+      <div class="tab-bar" id="sub-tabs">
+        <button class="tab active" data-tab="all">அனைத்தும்</button>
+        <button class="tab" data-tab="central">மத்திய</button>
+        <button class="tab" data-tab="state">மாநில</button>
+        <button class="tab" data-tab="fertilizer">உரம்</button>
+        <button class="tab" data-tab="irrigation">நீர்ப்பாசனம்</button>
+        <button class="tab" data-tab="loan">கடன்</button>
+      </div>
+      <div class="sub-list" id="sub-list">
+        <div class="sub-empty">⏳ திட்டங்கள் ஏற்றுகிறது...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CROP MODAL -->
+  <div class="modal" id="crop-modal">
+    <div class="modal-box modal-lg">
+      <div class="modal-head">
+        <h2><i class="fa fa-seedling"></i> பயிர் பரிந்துரை</h2>
+        <span class="mclose" id="crop-close">
+          <i class="fa fa-xmark"></i>
+        </span>
+      </div>
+      <div class="crop-body">
+        <div class="crop-grid">
+          <div class="cfield">
+            <label>நைட்ரஜன் (N) kg/ha</label>
+            <input type="number" id="cr-n" placeholder="90" min="0" max="300" />
+          </div>
+          <div class="cfield">
+            <label>பாஸ்பரஸ் (P) kg/ha</label>
+            <input type="number" id="cr-p" placeholder="45" min="0" max="200" />
+          </div>
+          <div class="cfield">
+            <label>பொட்டாசியம் (K) kg/ha</label>
+            <input type="number" id="cr-k" placeholder="45" min="0" max="400" />
+          </div>
+          <div class="cfield">
+            <label>வெப்பநிலை (°C)</label>
+            <input type="number" id="cr-t" placeholder="25" min="0" max="50" />
+          </div>
+          <div class="cfield">
+            <label>ஈரப்பதம் (%)</label>
+            <input type="number" id="cr-h" placeholder="70" min="0" max="100" />
+          </div>
+          <div class="cfield">
+            <label>pH மதிப்பு</label>
+            <input
+              type="number"
+              id="cr-ph"
+              placeholder="6.5"
+              step="0.1"
+              min="0"
+              max="14"
+            />
+          </div>
+        </div>
+        <div class="cfield" style="margin-bottom: 14px">
+          <label>மழைவீழ்ச்சி (mm)</label>
+          <input type="number" id="cr-r" placeholder="80" min="0" max="500" />
+        </div>
+        <button class="gbtn" id="crop-submit" style="width: 100%; justify-content: center">
+          <i class="fa fa-magnifying-glass"></i> பரிந்துரை பெறு
+        </button>
+        <div id="crop-result"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WEATHER MODAL -->
+  <div class="modal" id="weather-modal">
+    <div class="modal-box modal-lg">
+      <div class="modal-head">
+        <h2><i class="fa fa-cloud-sun"></i> வானிலை அறிக்கை</h2>
+        <span class="mclose" id="weather-close">
+          <i class="fa fa-xmark"></i>
+        </span>
+      </div>
+      <div class="wx-bar">
+        <input
+          type="text"
+          id="weather-search"
+          placeholder="நகரம் உள்ளிடுக... (Chennai, Madurai, Coimbatore)"
+        />
+        <button class="gbtn" id="weather-search-btn">
+          <i class="fa fa-magnifying-glass"></i>
+        </button>
+        <button
+          class="gbtn gbtn-sec"
+          id="weather-loc-btn"
+          title="என் இடம்"
+        >
+          <i class="fa fa-location-dot"></i>
+        </button>
+      </div>
+      <div id="weather-out">
+        <div class="wx-ph">
+          🌤️
+          <p>நகரம் தேடுக அல்லது உங்கள் இடத்தை பயன்படுத்துக...</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+ <!-- RENAME / NEW / DELETE COMMON MODAL -->
+<div class="modal" id="rn-modal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2><i class="fa fa-plus"></i> புதிய உரையாடல்</h2>
+      <span class="mclose" id="rn-close"><i class="fa fa-xmark"></i></span>
+    </div>
+
+    <!-- optional subtitle text for delete prompt -->
+    <p id="rn-sub-text" class="rn-sub-text"></p>
+
+    <div class="rn-input-wrap">
+      <label for="rn-input" class="rn-label">பெயர்</label>
+      <input type="text" id="rn-input" class="rn-input" placeholder="புதிய உரையாடல் பெயர்" />
+    </div>
+
+    <div class="rn-actions">
+      <button type="button" class="btn btn-ghost" id="rn-cancel">ரத்து</button>
+      <button type="button" class="btn btn-primary" id="rn-save">தொடங்கு</button>
+    </div>
+  </div>
+</div>
+  <!-- Fertilizer Bag OCR / Translator -->
+<div class="tool-card" id="fert-ocr-card">
+  <div class="tool-card-head">
+    <h3>🧪 உர / மருந்து லேபல் வாசிப்பு</h3>
+    <p>ஆங்கில லேபல் படத்தை வாசித்து, அளவு வழிமுறையை தமிழில் தரும்</p>
+  </div>
+
+  <div class="fert-ocr-box">
+    <input type="file" id="fert-image-input" accept="image/*" capture="environment" hidden>
+    <button class="tool-btn" id="fert-upload-btn">படம் தேர்வு செய் / எடு</button>
+    <div id="fert-file-name" class="fert-muted-line">
+      படம் இன்னும் தேர்வு செய்யப்படவில்லை
+    </div>
+    <button class="tool-btn tool-btn-green" id="fert-scan-btn">
+      OCR &amp; மொழிபெயர்ப்பு
+    </button>
+  </div>
+
+  <div id="fert-ocr-result" class="fert-ocr-result"></div>
+</div>
+
+  <div id="fert-ocr-result" class="fert-ocr-result"></div>
+</div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

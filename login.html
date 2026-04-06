@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+  <meta charset="UTF-8" />
+  <title>விவசாய AI – உள்நுழை</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <link rel="stylesheet" href="/static/style.css" />
+  <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+  <style>
+    :root {
+      --green:#22c55e;
+      --green-dark:#16a34a;
+      --bg:#020617;
+      --panel:#020617;
+      --border:#1f2937;
+      --text:#e5e7eb;
+      --muted:#9ca3af;
+    }
+    *{box-sizing:border-box;}
+
+    body{
+      margin:0;
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      background:
+        radial-gradient(circle at top left,#22c55e22,transparent 55%),
+        radial-gradient(circle at bottom right,#16a34a22,transparent 55%),
+        #020617;
+      color:var(--text);
+      padding:16px;
+    }
+
+    .auth-shell{
+      width:100%;
+      max-width:780px;
+      display:grid;
+      grid-template-columns:240px minmax(0,1fr);
+      background:var(--panel);
+      border-radius:18px;
+      border:1px solid var(--border);
+      box-shadow:0 24px 80px rgba(0,0,0,.9);
+      overflow:hidden;
+    }
+
+    /* LEFT GREEN SIDE */
+    .side{
+      background:linear-gradient(135deg,var(--green-dark),#166534);
+      color:#f0fdf4;
+      padding:18px 16px;
+      display:flex;
+      flex-direction:column;
+      justify-content:space-between;
+    }
+    .side-top{
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+    }
+    .side-logo{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      font-weight:700;
+      font-size:1rem;
+    }
+    .side-logo span:first-child{font-size:1.6rem;}
+    .side-title{
+      font-size:1.15rem;
+      font-weight:600;
+    }
+    .side-sub{
+      font-size:.82rem;
+      opacity:.95;
+    }
+    .side-chip{
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      font-size:.8rem;
+      padding:4px 10px;
+      border-radius:999px;
+      background:rgba(15,118,110,.2);
+      border:1px solid rgba(22,101,52,.4);
+      margin-top:4px;
+    }
+
+    .features{
+      margin-top:8px;
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+    }
+    .feat{
+      background:rgba(4,120,87,.3);
+      border-radius:12px;
+      padding:8px 10px;
+      display:flex;
+      align-items:center;
+      gap:8px;
+      font-size:.82rem;
+      border:1px solid rgba(21,128,61,.4);
+    }
+    .feat-icon{
+      width:26px;
+      height:26px;
+      border-radius:999px;
+      background:rgba(6,95,70,.7);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:.9rem;
+    }
+
+    .side-bottom{
+      font-size:.78rem;
+      opacity:.9;
+      margin-top:10px;
+    }
+
+    /* RIGHT AUTH PANEL */
+    .auth-wrap{
+      padding:18px 18px 16px;
+      background:var(--panel);
+    }
+
+    .back{
+      font-size:.78rem;
+      color:var(--muted);
+      text-decoration:none;
+      display:inline-flex;
+      align-items:center;
+      gap:4px;
+      margin-bottom:8px;
+    }
+    .back:hover{color:#e5e7eb;}
+
+    .auth-header{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      margin-bottom:10px;
+    }
+    .app-tag{
+      font-size:.74rem;
+      color:var(--muted);
+    }
+
+    .auth-title{
+      font-size:1.2rem;
+      font-weight:600;
+      margin-bottom:4px;
+    }
+    .auth-sub{
+      font-size:.84rem;
+      color:var(--muted);
+      margin-bottom:14px;
+    }
+
+    .tabs{
+      display:inline-flex;
+      border-radius:999px;
+      border:1px solid var(--border);
+      background:#020617;
+      margin-bottom:16px;
+      padding:2px;
+    }
+    .tab-btn{
+      border:none;
+      background:transparent;
+      color:var(--muted);
+      font-size:.82rem;
+      padding:6px 14px;
+      border-radius:999px;
+      cursor:pointer;
+      display:flex;
+      align-items:center;
+      gap:6px;
+      transition:all .18s;
+    }
+    .tab-btn.active{
+      background:linear-gradient(135deg,var(--green),var(--green-dark));
+      color:#020617;
+      font-weight:600;
+    }
+
+    .field{margin-bottom:10px;}
+    .label{
+      display:block;
+      font-size:.8rem;
+      color:var(--muted);
+      margin-bottom:3px;
+    }
+    .input{
+      width:100%;
+      padding:8px 10px;
+      border-radius:9px;
+      border:1px solid var(--border);
+      background:#020617;
+      color:var(--text);
+      font-size:.9rem;
+      outline:none;
+      transition:border-color .18s,box-shadow .18s;
+    }
+    .input:focus{
+      border-color:var(--green);
+      box-shadow:0 0 0 1px rgba(34,197,94,.4);
+    }
+    .err{
+      font-size:.76rem;
+      color:#fca5a5;
+      margin-top:1px;
+    }
+
+    .btn{
+      width:100%;
+      padding:9px 12px;
+      border-radius:9px;
+      border:none;
+      background:linear-gradient(135deg,var(--green),var(--green-dark));
+      color:#020617;
+      font-size:.9rem;
+      font-weight:600;
+      cursor:pointer;
+      margin-top:6px;
+      transition:all .18s;
+    }
+    .btn:hover{opacity:.95;transform:translateY(-1px);}
+    .btn:disabled{opacity:.6;cursor:not-allowed;transform:none;}
+
+    .meta{
+      text-align:center;
+      font-size:.8rem;
+      color:var(--muted);
+      margin-top:10px;
+    }
+    .link{
+      color:var(--green);
+      cursor:pointer;
+      text-decoration:underline;
+      margin-left:4px;
+    }
+
+    .status{
+      margin-top:8px;
+      font-size:.8rem;
+      text-align:center;
+    }
+    .status.ok{color:#bbf7d0;}
+    .status.err{color:#fca5a5;}
+
+    @media(max-width:720px){
+      .auth-shell{
+        grid-template-columns:1fr;
+      }
+      .side{display:none;}
+    }
+  </style>
+</head>
+<body>
+  <div class="auth-shell">
+    <!-- LEFT GREEN SIDE -->
+    <div class="side">
+      <div class="side-top">
+        <div class="side-logo">
+          <span>🌾</span>
+          <span>விவசாய AI</span>
+        </div>
+        <div class="side-title">AI விவசாயி உதவியாளர்</div>
+
+        <div class="side-chip">
+          <i class="fa fa-clock"></i>
+          <span>24 மணி நேர அணுகல்</span>
+        </div>
+
+        <div class="features">
+          <div class="feat">
+            <div class="feat-icon">🗣️</div>
+            <div>தமிழில் பதில் </div>
+          </div>
+          <div class="feat">
+            <div class="feat-icon">🌱</div>
+            <div>பயிர் பரிந்துரை</div>
+          </div>
+          <div class="feat">
+            <div class="feat-icon">🏛️</div>
+            <div>அரசு மானியங்கள் </div>
+          </div>
+          <div class="feat">
+            <div class="feat-icon">🌦️</div>
+            <div>வானிலை தகவல் </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="side-bottom">
+        தமிழக விவசாயிகளுக்காக மட்டுமே !!
+      </div>
+    </div>
+
+    <!-- RIGHT PANEL – LOGIN / REGISTER -->
+    <div class="auth-wrap">
+      <a href="/" class="back">
+        <i class="fa fa-arrow-left"></i> முகப்புக்கு திரும்பு
+      </a>
+
+
+
+      <div class="auth-title">உள்நுழை / பதிவு</div>
+      <div class="auth-sub">உங்கள் கணக்கில் உள்நுழைந்து, AI உதவியைத் தொடங்குங்கள்.</div>
+
+      <div class="tabs">
+        <button class="tab-btn active" id="tab-login">
+          <i class="fa fa-right-to-bracket"></i> உள்நுழை
+        </button>
+        <button class="tab-btn" id="tab-register">
+          <i class="fa fa-user-plus"></i> பதிவு
+        </button>
+      </div>
+
+      <!-- LOGIN -->
+      <div id="pane-login">
+        <form id="login-form">
+          <div class="field">
+            <label class="label" for="login-email">மின்னஞ்சல்</label>
+            <input id="login-email" type="email" class="input" placeholder="example@mail.com" required />
+            <div class="err" id="login-email-err"></div>
+          </div>
+          <div class="field">
+            <label class="label" for="login-password">கடவுச்சொல்</label>
+            <input id="login-password" type="password" class="input" placeholder="••••••••" required minlength="6" />
+            <div class="err" id="login-pass-err"></div>
+          </div>
+          <button type="submit" id="login-btn" class="btn">
+            <i class="fa fa-right-to-bracket"></i> உள்நுழை
+          </button>
+        </form>
+        <div class="meta">
+          கணக்கு இல்லையா?
+          <span class="link" id="go-register">புதிய பதிவு</span>
+        </div>
+        <div class="status" id="login-status"></div>
+      </div>
+
+      <!-- REGISTER -->
+      <div id="pane-register" style="display:none;">
+        <form id="reg-form">
+          <div class="field">
+            <label class="label" for="reg-name">பெயர்</label>
+            <input id="reg-name" type="text" class="input" placeholder="உங்கள் பெயர்" required />
+            <div class="err" id="reg-name-err"></div>
+          </div>
+          <div class="field">
+            <label class="label" for="reg-email">மின்னஞ்சல்</label>
+            <input id="reg-email" type="email" class="input" placeholder="example@mail.com" required />
+            <div class="err" id="reg-email-err"></div>
+          </div>
+          <div class="field">
+            <label class="label" for="reg-phone">மொபைல் எண்</label>
+            <input id="reg-phone" type="tel" class="input" placeholder="10 இலக்க எண்" required />
+            <div class="err" id="reg-phone-err"></div>
+          </div>
+          <div class="field">
+            <label class="label" for="reg-password">கடவுச்சொல்</label>
+            <input id="reg-password" type="password" class="input" placeholder="குறைந்தது 6 எழுத்துகள்" required minlength="6" />
+            <div class="err" id="reg-pass-err"></div>
+          </div>
+          <button type="submit" id="reg-btn" class="btn">
+            <i class="fa fa-user-plus"></i> பதிவு
+          </button>
+        </form>
+        <div class="meta">
+          ஏற்கனவே கணக்கு உள்ளதா?
+          <span class="link" id="go-login">உள்நுழைய</span>
+        </div>
+        <div class="status" id="reg-status"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tabLogin = document.getElementById('tab-login');
+    const tabRegister = document.getElementById('tab-register');
+    const paneLogin = document.getElementById('pane-login');
+    const paneRegister = document.getElementById('pane-register');
+    const goReg = document.getElementById('go-register');
+    const goLog = document.getElementById('go-login');
+
+    function showLogin() {
+      tabLogin.classList.add('active');
+      tabRegister.classList.remove('active');
+      paneLogin.style.display = 'block';
+      paneRegister.style.display = 'none';
+      clearStatus();
+    }
+    function showRegister() {
+      tabRegister.classList.add('active');
+      tabLogin.classList.remove('active');
+      paneRegister.style.display = 'block';
+      paneLogin.style.display = 'none';
+      clearStatus();
+    }
+
+    tabLogin.addEventListener('click', showLogin);
+    tabRegister.addEventListener('click', showRegister);
+    goReg.addEventListener('click', showRegister);
+    goLog.addEventListener('click', showLogin);
+
+    function clearStatus() {
+      document.getElementById('login-status').textContent = '';
+      document.getElementById('reg-status').textContent = '';
+    }
+
+    // LOGIN
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearStatus();
+      const email = document.getElementById('login-email').value.trim();
+      const password = document.getElementById('login-password').value;
+
+      document.getElementById('login-email-err').textContent = '';
+      document.getElementById('login-pass-err').textContent = '';
+
+      let ok = true;
+      if (!email) {
+        document.getElementById('login-email-err').textContent = 'மின்னஞ்சல் உள்ளிடவும்';
+        ok = false;
+      }
+      if (!password || password.length < 6) {
+        document.getElementById('login-pass-err').textContent = 'குறைந்தது 6 எழுத்துகள் தேவை';
+        ok = false;
+      }
+      if (!ok) return;
+
+      const btn = document.getElementById('login-btn');
+      btn.disabled = true;
+      const st = document.getElementById('login-status');
+      st.textContent = '⏳ உள்நுழைகிறது...';
+      st.className = 'status';
+
+      try {
+        const res = await fetch('/api/login', {
+          method: 'POST',
+          headers: {'Content-Type':'application/json'},
+          body: JSON.stringify({ email, password })
+        });
+        const data = await res.json();
+        if (data.success) {
+          sessionStorage.setItem('farmer_user', JSON.stringify(data.user));
+          st.textContent = '✅ உள்நுழைவு வெற்றிகரமாக முடிந்தது. முகப்பு பக்கத்துக்கு செல்கிறது...';
+          st.className = 'status ok';
+          setTimeout(() => { window.location.href = '/'; }, 800);
+        } else {
+          st.textContent = data.error || 'உள்நுழைவதில் பிழை';
+          st.className = 'status err';
+        }
+      } catch (err) {
+        st.textContent = 'சேவை இணைப்பில் பிழை';
+        st.className = 'status err';
+      }
+      btn.disabled = false;
+    });
+
+    // REGISTER
+    document.getElementById('reg-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearStatus();
+      const name = document.getElementById('reg-name').value.trim();
+      const email = document.getElementById('reg-email').value.trim();
+      const phone = document.getElementById('reg-phone').value.trim();
+      const password = document.getElementById('reg-password').value;
+
+      document.getElementById('reg-name-err').textContent = '';
+      document.getElementById('reg-email-err').textContent = '';
+      document.getElementById('reg-phone-err').textContent = '';
+      document.getElementById('reg-pass-err').textContent = '';
+
+      let ok = true;
+      if (!name) { document.getElementById('reg-name-err').textContent = 'பெயர் உள்ளிடவும்'; ok = false; }
+      if (!email) { document.getElementById('reg-email-err').textContent = 'மின்னஞ்சல் உள்ளிடவும்'; ok = false; }
+      if (!/^[0-9]{10}$/.test(phone)) {
+        document.getElementById('reg-phone-err').textContent = 'சரியான 10 இலக்க எண் உள்ளிடவும்';
+        ok = false;
+      }
+      if (!password || password.length < 6) {
+        document.getElementById('reg-pass-err').textContent = 'குறைந்தது 6 எழுத்துகள் தேவை';
+        ok = false;
+      }
+      if (!ok) return;
+
+      const btn = document.getElementById('reg-btn');
+      btn.disabled = true;
+      const st = document.getElementById('reg-status');
+      st.textContent = '⏳ பதிவு செய்கிறது...';
+      st.className = 'status';
+
+      try {
+        const res = await fetch('/api/register', {
+          method: 'POST',
+          headers: {'Content-Type':'application/json'},
+          body: JSON.stringify({ name, email, phone, password })
+        });
+        const data = await res.json();
+        if (data.success) {
+          st.textContent = '✅ பதிவு வெற்றிகரமாக முடிந்தது. இப்போது உள்நுழையலாம்.';
+          st.className = 'status ok';
+          setTimeout(showLogin, 900);
+        } else {
+          st.textContent = data.error || 'பதிவில் பிழை';
+          st.className = 'status err';
+        }
+      } catch (err) {
+        st.textContent = 'சேவை இணைப்பில் பிழை';
+        st.className = 'status err';
+      }
+      btn.disabled = false;
+    });
+  </script>
+</body>
+</html>
